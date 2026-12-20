@@ -1,0 +1,14 @@
+[package]
+name = "rockforge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MPL-2.0"
+repository = "https://github.com/xirtus/rockforge"
+description = "Seeded rock geometry, weathering recipes, and cave meshing"
+include = ["src/**", "source/crates/foreplay-core/src/sdf_caves.rs", "README.md", "LICENSES/MPL-2.0.txt"]
+
+[dependencies]
+bevy_math = { version = "0.20.1", default-features = false, features = ["std", "alloc", "serialize"] }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

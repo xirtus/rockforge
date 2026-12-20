@@ -4,7 +4,32 @@ RockForge generates seeded rock, strata, formations, mineral surfaces, and weath
 
 [Compare the three cave entrances](gallery/README.md) · [RockForge design](source/docs/design/rockforge-build-plan.md) · [CaveForge design](source/docs/design/procedural-cave-tool-plan.md) · [Cave field guide](source/docs/design/rockforge-cave-field-guide.md)
 
-## Source and build
+## Use RockForge from Rust
+
+```toml
+[dependencies]
+rockforge = { git = "https://github.com/xirtus/rockforge", tag = "v0.1.0" }
+```
+
+```rust
+use rockforge::{RockRecipe, cook_rock_recipe, rock_recipe::RockFormation};
+
+let recipe = RockRecipe::preset(RockFormation::BlockyGranite, 4.0, 2.0, 17);
+let pieces = cook_rock_recipe(&recipe)?;
+# Ok::<(), rockforge::rock_forge::RockError>(())
+```
+
+The MPL runtime provides seeded meshes, fractures, LODs, weathering channels
+and a portable SDF cave mesher. Project the mesh vertices into your game's
+renderer and collision representation. The terrain-bound cave authoring,
+editor, and export workflow uses the Foreplay integration below.
+
+The standalone crate adapts the rock generator and serde recipe types from
+the preserved source at commit `a5b94cb`. It reuses the SDF mesher directly.
+The upstream Foreplay scene serialization and editor commands stay in the
+integration. Run `cargo test --locked` to verify the portable runtime.
+
+## Foreplay integration
 
 The project source is under [`source/`](source/). It includes the geology and material recipes, cave fields and terrain binding, Foreplay editor controls, Polyamour authoring, GLB and Three.js export, scene fixtures, and tests. The [Foreplay integration patch](integration/foreplay.patch) wires those modules into shared engine files. The assembly script uses the commit recorded in [`foreplay-base.txt`](integration/foreplay-base.txt).
 
