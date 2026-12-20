@@ -2,7 +2,7 @@
 
 RockForge generates seeded rock, strata, formations, mineral surfaces, and weathering. CaveForge uses the same geology to carve passages into terrain, connect adjoining tiles, and dress cave entrances and interiors. The terrain supplies player collision, Causeway supplies the approach and floor deposits, and MatSynth supplies rock material detail.
 
-[View the cave studies](gallery/README.md) · [RockForge design](source/docs/design/rockforge-build-plan.md) · [CaveForge design](source/docs/design/procedural-cave-tool-plan.md) · [Cave field guide](source/docs/design/rockforge-cave-field-guide.md)
+[Compare the three cave entrances](gallery/README.md) · [RockForge design](source/docs/design/rockforge-build-plan.md) · [CaveForge design](source/docs/design/procedural-cave-tool-plan.md) · [Cave field guide](source/docs/design/rockforge-cave-field-guide.md)
 
 ## Source and build
 
@@ -22,8 +22,10 @@ Build the native image gallery and regenerate the three cave scenes:
 ```sh
 cargo run --manifest-path build/foreplay/Cargo.toml --locked \
   -p foreplay-player --example rockforge_cave_walk -- \
-  build/cave-studies --studies --details --connected --capture
+  build/cave-studies --studies --details --connected --fractured --capture
 ```
+
+The [Ledge Pass](https://github.com/xirtus/rockforge/tree/ledge-pass) preserves the previous generator and gallery. Use the same capture command without `--fractured` to reproduce it.
 
 The capture command uses a supported hardware graphics adapter. It writes authored and regenerated Foreplay scenes, rendered images, and a traversal receipt. Use the Foreplay editor's **RockForge** and **Cave** tools for scene authoring.
 

@@ -144,12 +144,19 @@ impl Family {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PortalEdition {
+    Legacy,
+    Connected,
+    Fractured,
+}
+
 pub fn built_scene(
     family: Family,
     natural: bool,
     study: Option<&Study>,
     detailed: bool,
-    connected: bool,
+    portal_edition: PortalEdition,
 ) -> Result<IrScene, String> {
     let walk = study.map_or(ORIGINAL_WALK, |study| study.walk);
     let mut scene = IrScene::new(study.map_or(family.name(), |study| study.name));
@@ -243,7 +250,8 @@ pub fn built_scene(
     if let Some(study) = study {
         study.tune_recipe(&mut recipe, family, detailed);
     }
-    if connected {
+    if portal_edition != PortalEdition::Legacy {
+        recipe.structure.fractured_portals = portal_edition == PortalEdition::Fractured;
         recipe.structure.portal_ledge_m = Some(match family {
             Family::Basalt => 0.65,
             Family::Karst => 0.57,

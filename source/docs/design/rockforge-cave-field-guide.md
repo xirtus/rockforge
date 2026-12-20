@@ -92,3 +92,9 @@ Use `--studies --details --connected --capture` for the ledge pass. **Entrance l
 **Bedding rib definition** tightens the folded horizons in the slot. It shapes the broad recess in the carved rock and emphasizes the shoulder and seam in MatSynth. The material filters the finer seams with distance.
 
 To compare both versions in one native Player window, load the regenerated ledge pass as scenes **1–3** and the corresponding Close Detail scenes as **4–6**. Press **R** to recook the selected cave.
+
+### Fractured entrance bedrock
+
+Add `--fractured` after `--connected` to generate the fractured edition. **Fractured ledges and packed gravel** traces the roots, shoulders, lips, and toes against accepted terrain triangles. Each bed has chipped profiles and a recessed joint. The gravel in that joint shares the ledge draw and is checked for ground cover and tread clearance. This edition preserves the sandstone ribs and the three authored route layouts.
+
+The gallery has a matched entrance view and a lower angle for each cave's gravel and chipped edges. Generate with `--studies --details --connected --capture` to reproduce the previous Ledge Pass, or append `--fractured` for the new entrance treatment.

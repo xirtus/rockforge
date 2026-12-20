@@ -8,7 +8,9 @@ mod studies;
 use std::{error::Error, fs, path::Path};
 
 use bevy_math::{Vec2, Vec3};
-use fixture::{ANGLE_VIEWS, Family, ORIGINAL_WALK, WalkLayout, built_scene, rebuild_branch};
+use fixture::{
+    ANGLE_VIEWS, Family, ORIGINAL_WALK, PortalEdition, WalkLayout, built_scene, rebuild_branch,
+};
 use foreplay_ir::{IrScene, IrValue};
 use foreplay_player::rockforge_walk::RockForgeWalk;
 use foreplay_player::runtime::PlayerRuntime;
@@ -22,13 +24,14 @@ const SPEED_MPS: f32 = 2.4;
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
     let destination = args.next().ok_or(
-        "Usage: rockforge_cave_walk OUTPUT_DIR [--capture] [--primitive | --studies [--details [--connected]]]",
+        "Usage: rockforge_cave_walk OUTPUT_DIR [--capture] [--primitive | --studies [--details [--connected [--fractured]]]]",
     )?;
     let mut capture = false;
     let mut natural = true;
     let mut study_edition = false;
     let mut detail_edition = false;
     let mut connected = false;
+    let mut fractured = false;
     for arg in args {
         if arg == "--capture" {
             capture = true;
@@ -40,10 +43,22 @@ fn main() -> Result<(), Box<dyn Error>> {
             detail_edition = true;
         } else if arg == "--connected" {
             connected = true;
+        } else if arg == "--fractured" {
+            fractured = true;
         } else {
             return Err(format!("Unknown cave walk option: {}", arg.to_string_lossy()).into());
         }
     }
+    if fractured && !connected {
+        return Err("--fractured requires --studies --details --connected".into());
+    }
+    let portal_edition = if fractured {
+        PortalEdition::Fractured
+    } else if connected {
+        PortalEdition::Connected
+    } else {
+        PortalEdition::Legacy
+    };
     if connected && !detail_edition {
         return Err("--connected requires --studies --details".into());
     }
@@ -68,14 +83,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         if detail_edition {
             views[0] = studies::portal_view(family);
             views.push(studies::detail_view(family));
+            if fractured {
+                views.push(studies::fractured_ledge_view(family));
+            }
         }
         let folder = root.join(family.key());
         fs::create_dir_all(&folder)?;
-        let original = built_scene(family, natural, study, detail_edition, connected)?;
+        let original = built_scene(family, natural, study, detail_edition, portal_edition)?;
         let regenerated = rebuild_branch(original.clone(), &walk.rebuilt)?;
         let initial_text = original.to_fscn_string();
         let repeat_text =
-            built_scene(family, natural, study, detail_edition, connected)?.to_fscn_string();
+            built_scene(family, natural, study, detail_edition, portal_edition)?.to_fscn_string();
         assert_eq!(
             initial_text, repeat_text,
             "same recipe and seed must replay"
@@ -162,6 +180,18 @@ fn main() -> Result<(), Box<dyn Error>> {
                 rebuilt.contacts.portal_ledges[0], rebuilt.contacts.portal_ledges[1]
             ));
         }
+        if fractured {
+            for receipt in [&initial, &rebuilt] {
+                assert!(
+                    receipt.contacts.packed_gravel >= 28,
+                    "fractured ledges need packed joints"
+                );
+            }
+            receipt.push_str(&format!(
+                " · {} joint-packed gravel chips",
+                rebuilt.contacts.packed_gravel
+            ));
+        }
         if capture {
             receipt.push_str(&format!(
                 " · up to {} submitted triangles",
@@ -177,7 +207,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             families,
             study_edition,
             detail_edition,
-            connected,
+            portal_edition,
             &report,
         )?;
     }
@@ -395,10 +425,12 @@ fn write_gallery(
     families: [Family; 3],
     study_edition: bool,
     detail_edition: bool,
-    connected: bool,
+    portal_edition: PortalEdition,
     proof: &[String],
 ) -> Result<(), Box<dyn Error>> {
     let mut sections = String::new();
+    let fractured = portal_edition == PortalEdition::Fractured;
+    let connected = portal_edition != PortalEdition::Legacy;
     for (family, result) in families.into_iter().zip(proof) {
         let study = study_edition.then(|| studies::for_family(family));
         let key = family.key();
@@ -406,6 +438,9 @@ fn write_gallery(
         if detail_edition {
             frames[0] = studies::portal_view(family);
             frames.push(studies::detail_view(family));
+            if fractured {
+                frames.push(studies::fractured_ledge_view(family));
+            }
         }
         if study_edition {
             let hero = if connected && !matches!(family, Family::Sandstone) {
@@ -422,7 +457,9 @@ fn write_gallery(
         let stills: String = frames.iter().map(|(shot, _, _)| {
             let caption = match *shot {
                 "approach" => "Causeway approach",
+                "portal" if fractured => "Fractured bedrock and gravel at the entrance",
                 "portal" if connected => "Connected cliff ledges and graded scree",
+                "ledge" => "Chipped bedrock edges and gravel packed into joints",
                 "portal" => "Embedded breakdown at the cave entrance",
                 "detail" => "Close-up of ribs, joints and embedded fragments",
                 "seam" => "RockForge passage at the tile seam",
@@ -439,7 +476,9 @@ fn write_gallery(
             if study_edition { " study" } else { "" },
         ));
     }
-    let title = if connected {
+    let title = if fractured {
+        "RockForge Cave Studies — Fractured Bedrock"
+    } else if connected {
         "RockForge Cave Studies — Ledges and Ribs"
     } else if detail_edition {
         "RockForge Cave Studies — Close Detail"

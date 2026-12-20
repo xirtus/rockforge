@@ -492,6 +492,14 @@ pub fn portal_view(family: Family) -> View {
     }
 }
 
+pub fn fractured_ledge_view(family: Family) -> View {
+    match family {
+        Family::Basalt => ("ledge", [-5.99, 1.01, -1.48], [-4.73, 0.35, -1.99]),
+        Family::Karst => ("ledge", [-5.99, 1.01, -1.33], [-4.73, 0.39, -1.94]),
+        Family::Sandstone => ("ledge", [-5.99, 1.04, 1.39], [-4.76, 0.40, 1.96]),
+    }
+}
+
 pub fn detail_view(family: Family) -> View {
     match family {
         Family::Basalt => ("detail", [-2.08, 1.38, -0.96], [-0.72, 1.12, -2.08]),

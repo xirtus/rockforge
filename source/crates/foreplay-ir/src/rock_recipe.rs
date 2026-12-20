@@ -289,6 +289,9 @@ pub struct RockStructure {
     /// Maximum scale of support-sampled entrance ledges. Zero omits the ledges.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub portal_ledge_m: Option<f32>,
+    /// Cut joint grooves and pack fine gravel into the entrance beds.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub fractured_portals: bool,
     /// Strength of sharp bedding lips and narrow seams on layered cave faces.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rib_definition: Option<f32>,
@@ -311,6 +314,7 @@ impl Default for RockStructure {
             face_detail_m: None,
             embedded_dressing: None,
             portal_ledge_m: None,
+            fractured_portals: false,
             rib_definition: None,
             natural_passage: false,
             fault_throw_m: 0.0,
@@ -807,6 +811,9 @@ impl RockStructure {
         if let Some(density) = self.embedded_dressing {
             fields.insert("embedded_dressing".into(), number(density));
         }
+        if self.fractured_portals {
+            fields.insert("fractured_portals".into(), IrValue::Bool(true));
+        }
         if let Some(span) = self.portal_ledge_m {
             fields.insert("portal_ledge_m".into(), number(span));
         }
@@ -837,6 +844,11 @@ impl RockStructure {
             face_detail_m: fields.optional("face_detail_m", Fields::float)?,
             embedded_dressing: fields.optional("embedded_dressing", Fields::float)?,
             portal_ledge_m: fields.optional("portal_ledge_m", Fields::float)?,
+            fractured_portals: match fields.0.get("fractured_portals") {
+                Some(IrValue::Bool(value)) => *value,
+                None => false,
+                _ => return Err("fractured_portals must be a boolean".into()),
+            },
             rib_definition: fields.optional("rib_definition", Fields::float)?,
             natural_passage: match fields.0.get("natural_passage") {
                 Some(IrValue::Bool(value)) => *value,
@@ -934,6 +946,7 @@ mod tests {
                 geology_origin_m: [-7.25, 12.0, -0.25],
                 structure: RockStructure {
                     portal_ledge_m: Some(0.57),
+                    fractured_portals: true,
                     rib_definition: Some(0.85),
                     ..RockStructure::default()
                 },
